@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geography & Environment Quiz | भूगोल एवं पर्यावरण</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  /* ===== CSS VARIABLES & RESET ===== */
+  :root {
+    --forest: #1a5c2e;
+    --leaf: #2d8c4e;
+    --lime: #5cb85c;
+    --gold: #f0b429;
+    --amber: #e67e22;
+    --earth: #8b5e3c;
+    --sky: #1a7fa8;
+    --cream: #fdf8f0;
+    --dark: #0d1f12;
+    --text: #1a2e1a;
+    --muted: #6b7c6b;
+    --card-bg: rgba(255,255,255,0.97);
+    --shadow: 0 8px 32px rgba(26,92,46,0.15);
+    --radius: 16px;
+    --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Devanagari', 'Segoe UI', 'Arial Unicode MS', sans-serif;
+    background: linear-gradient(135deg, #0d2b18 0%, #1a5c2e 40%, #0f3d4a 100%);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Animated background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 80%, rgba(93,184,93,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(240,180,41,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(26,127,168,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating leaves animation */
+  .leaf-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .leaf-bg span {
+    position: absolute;
+    display: block;
+    width: 20px;
+    height: 20px;
+    background: rgba(93,184,93,0.1);
+    border-radius: 50% 0;
+    animation: floatLeaf linear infinite;
+  }
+  @keyframes floatLeaf {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== LAYOUT ===== */
+  .app-container {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow), 0 0 0 1px rgba(93,184,93,0.15);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--forest), var(--lime), var(--gold));
+  }
+
+  /* ===== TYPOGRAPHY ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  h1.display {
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* ===== START SCREEN ===== */
+  .hero-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(26,92,46,0.3);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat-box {
+    background: linear-gradient(135deg, #f0faf4, #e8f5ed);
+    border: 1px solid rgba(93,184,93,0.2);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-box .num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--forest);
+    line-height: 1;
+  }
+  .stat-box .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* ===== FORM ===== */
+  .form-group { margin-bottom: 20px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--forest);
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid #e0ede5;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafffe;
+    outline: none;
+    transition: var(--transition);
+  }
+  .form-group input:focus {
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 3px rgba(45,140,78,0.12);
+    background: white;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    color: white;
+    box-shadow: 0 6px 20px rgba(26,92,46,0.35);
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(26,92,46,0.45);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--forest);
+    border: 2px solid var(--leaf);
+    flex: 1;
+  }
+  .btn-secondary:hover {
+    background: #f0faf4;
+    transform: translateY(-1px);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: white;
+    flex: 1;
+  }
+  .btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(192,57,43,0.35);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--amber));
+    color: white;
+    box-shadow: 0 4px 14px rgba(240,180,41,0.35);
+  }
+  .btn-gold:hover { transform: translateY(-1px); }
+
+  .btn-sky {
+    background: linear-gradient(135deg, #1a7fa8, #2196c4);
+    color: white;
+    box-shadow: 0 4px 14px rgba(26,127,168,0.3);
+  }
+  .btn-sky:hover { transform: translateY(-1px); }
+
+  .btn-sm {
+    padding: 10px 18px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  /* ===== QUIZ HEADER ===== */
+  .quiz-header {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .q-counter {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--forest);
+    white-space: nowrap;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    background: #e8f5ed;
+    border-radius: 20px;
+    height: 8px;
+    min-width: 100px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--forest), var(--lime));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #fff3e0, #fff8e1);
+    border: 1.5px solid rgba(240,180,41,0.4);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+  .timer-wrap.warning { color: #c0392b; border-color: rgba(192,57,43,0.4); background: #fff5f5; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+  /* ===== QUESTION CARD ===== */
+  .q-number-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+
+  .question-text {
+    font-size: clamp(16px, 2.5vw, 19px);
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--dark);
+    margin-bottom: 24px;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #f8fdf9;
+    border: 2px solid #e0ede5;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.5;
+    width: 100%;
+  }
+  .option-btn:hover:not(.selected):not(.disabled) {
+    background: #f0faf4;
+    border-color: var(--leaf);
+    transform: translateX(4px);
+    box-shadow: 0 4px 12px rgba(26,92,46,0.1);
+  }
+  .option-btn.selected {
+    background: linear-gradient(135deg, #e8f5ed, #d4edda);
+    border-color: var(--forest);
+    box-shadow: 0 4px 16px rgba(26,92,46,0.2);
+    transform: translateX(4px);
+  }
+  .option-btn.correct {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    border-color: #28a745;
+    color: #155724;
+  }
+  .option-btn.incorrect {
+    background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+    border-color: #dc3545;
+    color: #721c24;
+  }
+
+  .option-label {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #c8dece;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--forest);
+    transition: var(--transition);
+  }
+  .option-btn.selected .option-label {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: white;
+  }
+  .option-btn.correct .option-label { background: #28a745; border-color: #28a745; color: white; }
+  .option-btn.incorrect .option-label { background: #dc3545; border-color: #dc3545; color: white; }
+
+  /* ===== QUIZ NAV ===== */
+  .quiz-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .answered-indicator {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .answered-indicator span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.answered { background: var(--leaf); }
+  .dot.unanswered { background: #ddd; border: 1px solid #ccc; }
+  .dot.current { background: var(--gold); }
+
+  /* ===== SUBMIT CONFIRM ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .modal-box {
+    background: white;
+    border-radius: var(--radius);
+    padding: 36px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn { from{transform:scale(0.85)} to{transform:scale(1)} }
+
+  .modal-icon { font-size: 48px; text-align: center; margin-bottom: 16px; }
+  .modal-title { font-size: 20px; font-weight: 800; color: var(--dark); text-align: center; margin-bottom: 8px; }
+  .modal-msg { font-size: 14px; color: var(--muted); text-align: center; line-height: 1.6; margin-bottom: 24px; }
+  .modal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .modal-stat { background: #f8fdf9; border: 1px solid #e0ede5; border-radius: 10px; padding: 10px; text-align: center; }
+  .modal-stat .n { font-size: 18px; font-weight: 800; color: var(--forest); }
+  .modal-stat .l { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .modal-btns { display: flex; gap: 10px; }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-header {
+    text-align: center;
+    padding: 32px 20px;
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    color: white;
+    border-radius: var(--radius) var(--radius) 0 0;
+    margin: -40px -40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='20' cy='20' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .grade-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 3px solid rgba(255,255,255,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    backdrop-filter: blur(4px);
+  }
+  .grade-circle .grade { font-size: 36px; font-weight: 900; line-height: 1; }
+  .grade-circle .pct { font-size: 14px; font-weight: 700; opacity: 0.9; }
+
+  .result-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .result-msg { font-size: 14px; opacity: 0.85; }
+  .performance-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .result-stat {
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    border: 1.5px solid;
+  }
+  .result-stat.total { background: #f0f8ff; border-color: #b3d9ff; }
+  .result-stat.attempted { background: #fff8e1; border-color: #ffe082; }
+  .result-stat.correct { background: #e8f5e9; border-color: #a5d6a7; }
+  .result-stat.wrong { background: #ffebee; border-color: #ef9a9a; }
+  .result-stat.unanswered { background: #f3f4f6; border-color: #d1d5db; }
+  .result-stat .rs-num { font-size: 28px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+  .result-stat .rs-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .result-stat.total .rs-num { color: var(--sky); }
+  .result-stat.attempted .rs-num { color: var(--amber); }
+  .result-stat.correct .rs-num { color: #2e7d32; }
+  .result-stat.wrong .rs-num { color: #c62828; }
+
+  .result-meta { font-size: 13px; color: var(--muted); margin-bottom: 24px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .result-meta span { display: flex; align-items: center; gap: 5px; }
+
+  .export-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+
+  /* ===== ANSWER REVIEW ===== */
+  .review-section { margin-top: 32px; }
+  .review-title { font-size: 18px; font-weight: 800; color: var(--dark); margin-bottom: 20px; padding-top: 24px; border-top: 2px solid #e8f5ed; display: flex; align-items: center; gap: 10px; }
+
+  .review-item {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 1.5px solid #e8e8e8;
+    transition: var(--transition);
+  }
+  .review-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .review-item.ri-correct { border-left: 4px solid #28a745; }
+  .review-item.ri-wrong { border-left: 4px solid #dc3545; }
+  .review-item.ri-unanswered { border-left: 4px solid #ffc107; }
+
+  .review-qnum { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+  .review-question { font-size: 15px; font-weight: 600; color: var(--dark); line-height: 1.5; margin-bottom: 12px; }
+
+  .answer-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .answer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .answer-chip.user-correct { background: #d4edda; color: #155724; }
+  .answer-chip.user-wrong { background: #f8d7da; color: #721c24; }
+  .answer-chip.correct-ans { background: #d4edda; color: #155724; }
+  .answer-chip.unanswered { background: #fff3cd; color: #856404; }
+
+  .review-explanation {
+    font-size: 13px;
+    color: var(--sky);
+    background: #f0f8ff;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    border-left: 3px solid var(--sky);
+    line-height: 1.5;
+  }
+
+  /* ===== LEADERBOARD ===== */
+  .lb-screen .card { max-width: 780px; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: linear-gradient(135deg, var(--forest), var(--leaf));
+    color: white;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  th:first-child { border-radius: 10px 0 0 0; }
+  th:last-child { border-radius: 0 10px 0 0; }
+  td { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  tr:nth-child(even) td { background: #fafafa; }
+  tr:hover td { background: #f0faf4; }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); color: #5a3000; }
+  .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #333; }
+  .rank-3 { background: linear-gradient(135deg, #cd7f32, #b8642a); color: white; }
+  .rank-other { background: #f0f0f0; color: #666; }
+
+  /* ===== UTILITIES ===== */
+  .flex { display: flex; }
+  .gap-12 { gap: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mb-8 { margin-bottom: 8px; }
+  .text-center { text-align: center; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .card { padding: 24px 20px; }
+    .result-header { margin: -24px -20px 24px; }
+    .stats-grid { grid-template-columns: repeat(3,1fr); gap: 8px; }
+    .quiz-nav { gap: 8px; }
+    .option-btn { font-size: 14px; padding: 12px 14px; }
+    table { font-size: 12px; }
+    th, td { padding: 10px 10px; }
+    .export-btns { gap: 8px; }
+    .export-btns .btn { flex: 1; font-size: 13px; padding: 10px 12px; }
+  }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    body { background: white; }
+    .leaf-bg, .export-btns, .quiz-nav, .btn { display: none !important; }
+    .card { box-shadow: none; }
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- Floating Leaf Background -->
+<div class="leaf-bg" id="leafBg"></div>
+
+<div class="app-container">
+
+  <!-- ===== START SCREEN ===== -->
+  <div class="screen active" id="startScreen">
+    <div class="card">
+      <div class="hero-icon">🌿</div>
+      <div class="badge">🏆 Competitive Exam Series</div>
+      <h1 class="display">भूगोल एवं पर्यावरण क्विज़</h1>
+      <p class="subtitle">वन, वन्यजीव, राष्ट्रीय उद्यान एवं पर्यावरण संरक्षण पर आधारित 50 प्रश्न</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="num">50</div>
+          <div class="label">प्रश्न</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">30</div>
+          <div class="label">मिनट</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">5</div>
+          <div class="label">विकल्प</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="studentName">👤 अपना पूरा नाम लिखें</label>
+        <input type="text" id="studentName" placeholder="जैसे: Nitish Kumar" autocomplete="name" />
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">
+        🚀 क्विज़ शुरू करें
+      </button>
+
+      <div class="mt-16 text-center">
+        <button class="btn btn-secondary btn-sm" style="width:auto;margin:0 auto" onclick="showLeaderboard()">
+          🏆 Leaderboard देखें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div class="screen" id="quizScreen">
+    <div class="quiz-header">
+      <div class="q-counter" id="qCounter">प्रश्न 1 / 50</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressBar" style="width:2%"></div>
+      </div>
+      <div class="timer-wrap" id="timerWrap">⏱ <span id="timerDisplay">30:00</span></div>
+    </div>
+
+    <div class="card">
+      <div class="q-number-tag" id="qTag">Q.1</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-secondary" id="prevBtn" onclick="navigate(-1)">← पिछला</button>
+        <button class="btn btn-secondary" id="nextBtn" onclick="navigate(1)">अगला →</button>
+        <button class="btn btn-gold" id="submitBtn" style="display:none" onclick="showSubmitModal()">✅ जमा करें</button>
+      </div>
+      <div class="answered-indicator">
+        <span><span class="dot answered"></span> उत्तरित (<span id="answeredCount">0</span>)</span>
+        <span><span class="dot unanswered"></span> अनुत्तरित (<span id="unansweredCount">50</span>)</span>
+        <span><span class="dot current"></span> वर्तमान</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div class="screen" id="resultScreen">
+    <div class="card" id="resultCard">
+      <div class="result-header">
+        <div class="grade-circle">
+          <div class="grade" id="resGrade">A</div>
+          <div class="pct" id="resPct">0%</div>
+        </div>
+        <div class="result-name" id="resName">Student</div>
+        <div class="result-msg" id="resMsg">प्रदर्शन</div>
+        <div class="performance-badge" id="resBadge">Good</div>
+      </div>
+
+      <div class="result-meta">
+        <span>📅 <span id="resDate"></span></span>
+        <span>⏰ <span id="resTime"></span></span>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-stat total">
+          <div class="rs-num">50</div>
+          <div class="rs-label">कुल प्रश्न</div>
+        </div>
+        <div class="result-stat attempted">
+          <div class="rs-num" id="resAttempted">0</div>
+          <div class="rs-label">प्रयासित</div>
+        </div>
+        <div class="result-stat correct">
+          <div class="rs-num" id="resCorrect">0</div>
+          <div class="rs-label">सही उत्तर ✓</div>
+        </div>
+        <div class="result-stat wrong">
+          <div class="rs-num" id="resWrong">0</div>
+          <div class="rs-label">गलत उत्तर ✗</div>
+        </div>
+        <div class="result-stat unanswered">
+          <div class="rs-num" id="resUnanswered">0</div>
+          <div class="rs-label">अनुत्तरित</div>
+        </div>
+      </div>
+
+      <div class="export-btns">
+        <button class="btn btn-sky btn-sm" onclick="downloadPDF()">📄 PDF डाउनलोड</button>
+        <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ प्रिंट करें</button>
+        <button class="btn btn-secondary btn-sm" onclick="showLeaderboard()">🏆 Leaderboard</button>
+        <button class="btn btn-primary btn-sm" onclick="retryQuiz()" style="flex:none">🔄 फिर से दें</button>
+      </div>
+
+      <!-- Answer Review -->
+      <div class="review-section">
+        <div class="review-title">📝 उत्तर समीक्षा</div>
+        <div id="reviewList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LEADERBOARD SCREEN ===== -->
+  <div class="screen lb-screen" id="lbScreen">
+    <div class="card">
+      <div class="flex gap-12 mb-8" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <div class="badge">🏆 Hall of Fame</div>
+          <h1 class="display" style="font-size:26px">Leaderboard</h1>
+        </div>
+        <div class="flex gap-12">
+          <button class="btn btn-danger btn-sm" onclick="resetLeaderboard()">🗑 Reset</button>
+          <button class="btn btn-secondary btn-sm" onclick="goHome()">← वापस</button>
+        </div>
+      </div>
+
+      <div id="lbContent">
+        <div class="empty-state">
+          <div class="icon">🏅</div>
+          <p>अभी तक कोई परिणाम नहीं।<br>पहले क्विज़ दें!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== SUBMIT MODAL ===== -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <div class="modal-icon">🤔</div>
+    <div class="modal-title">क्या आप सबमिट करना चाहते हैं?</div>
+    <div class="modal-msg">एक बार सबमिट करने के बाद उत्तर नहीं बदले जा सकते।</div>
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <div class="n" id="modalAnswered">0</div>
+        <div class="l">उत्तरित</div>
+      </div>
+      <div class="modal-stat">
+        <div class="n" id="modalUnanswered">0</div>
+        <div class="l">अनुत्तरित</div>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal()">रद्द करें</button>
+      <button class="btn btn-danger" onclick="submitQuiz()">✅ जमा करें</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// QUESTION DATA — All 50 Questions
+// =============================================
+const questions = [
+  {
+    question: "भारत में 'प्रोजेक्ट टाइगर' का औपचारिक शुभारंभ किस वर्ष किया गया था?",
+    options: ["1973", "1969", "1971", "1974 एवं 1975 दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Project Tiger was officially launched on April 1, 1973, by Prime Minister Indira Gandhi. Jim Corbett National Park was the first reserve."
+  },
+  {
+    question: "'वन्यजीव संरक्षण अधिनियम' भारत में कब लागू हुआ?",
+    options: ["1968", "1972", "1970", "1973 एवं 1974 दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "The Wildlife Protection Act was enacted in 1972. It provides for the protection of plants and animal species."
+  },
+  {
+    question: "भारत में सर्वाधिक वन क्षेत्र वाला राज्य कौन-सा है?",
+    options: ["महाराष्ट्र", "मध्य प्रदेश", "ओडिशा", "अरुणाचल प्रदेश एवं छत्तीसगढ़ दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Madhya Pradesh has the largest forest area in India by total area (about 77,482 sq km as per Forest Survey of India)."
+  },
+  {
+    question: "सुंदरवन क्षेत्र मुख्यतः किस प्रकार की वनस्पति के लिए प्रसिद्ध है?",
+    options: ["पर्वतीय वन", "मैंग्रोव एवं ज्वारीय वन दोनों", "मरुस्थलीय वन", "शंकुधारी वन", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Sundarbans is the world's largest mangrove forest and tidal forest, located in West Bengal's delta of the Bay of Bengal."
+  },
+  {
+    question: "'साइलेंट वैली आंदोलन' किस राज्य से संबंधित है?",
+    options: ["तमिलनाडु", "कर्नाटक", "केरल", "आंध्र प्रदेश एवं तेलंगाना दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Silent Valley Movement was from Kerala. It was a protest against construction of a hydroelectric project in Silent Valley, Palakkad district."
+  },
+  {
+    question: "निम्नलिखित में से कौन-सा वृक्ष उष्णकटिबंधीय पर्णपाती वन का प्रमुख वृक्ष है?",
+    options: ["चीड़", "देवदार", "सागवान", "फर एवं स्प्रूस दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Teak (Sagwan/Sagar) is the dominant tree of tropical deciduous forests. Chir and Deodar are alpine/Himalayan species."
+  },
+  {
+    question: "'गिर राष्ट्रीय उद्यान' किस जीव के संरक्षण हेतु प्रसिद्ध है?",
+    options: ["एशियाई सिंह", "गैंडा", "हाथी", "जंगली बिल्ली एवं भेड़िया दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Gir National Park in Gujarat is the only natural habitat of the Asiatic Lion (Panthera leo persica) in the world."
+  },
+  {
+    question: "'रेड डाटा बुक' किससे संबंधित है?",
+    options: ["खनिज संरक्षण", "कृषि उत्पादन", "संकटग्रस्त जीवों का अभिलेख", "जल प्रदूषण एवं भूमि अपरदन दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Red Data Book, published by IUCN, is a record of threatened and endangered species of plants and animals worldwide."
+  },
+  {
+    question: "भारत में 'वन महोत्सव' कार्यक्रम का प्रारंभ किसने किया था?",
+    options: ["सुंदरलाल बहुगुणा", "के.एम. मुंशी", "सलीम अली", "एम.एस. स्वामीनाथन एवं राजेंद्र प्रसाद दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Van Mahotsav was started by K.M. Munshi (Kanaiyalal Maneklal Munshi), the then Agriculture Minister, in 1950."
+  },
+  {
+    question: "'काजीरंगा राष्ट्रीय उद्यान' किसके लिए प्रसिद्ध है?",
+    options: ["एशियाई सिंह", "एक सींग वाला गैंडा", "लाल पांडा", "जंगली भैंसा एवं हाथी दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Kaziranga National Park in Assam is famous for the one-horned Indian rhinoceros (Rhinoceros unicornis) and is a UNESCO World Heritage Site."
+  },
+  {
+    question: "भारत में 'राष्ट्रीय वन नीति 1988' का मुख्य उद्देश्य क्या था?",
+    options: ["औद्योगिक लकड़ी उत्पादन", "निर्यात वृद्धि", "पर्यावरणीय स्थिरता", "निजी वानिकी एवं खनन विकास दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "National Forest Policy 1988 shifted focus from revenue generation to environmental stability, ecological balance and conservation of biodiversity."
+  },
+  {
+    question: "'नंदा देवी बायोस्फीयर रिजर्व' किस राज्य में स्थित है?",
+    options: ["हिमाचल प्रदेश", "उत्तराखंड", "सिक्किम", "अरुणाचल प्रदेश एवं असम दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Nanda Devi Biosphere Reserve is located in Uttarakhand (Chamoli district). It is a UNESCO World Heritage Site."
+  },
+  {
+    question: "'चिपको आंदोलन' का मूल उद्देश्य क्या था?",
+    options: ["वृक्षों की कटाई रोकना", "वन्यजीव संरक्षण", "भूमि सुधार", "खनन रोकना एवं उद्योग बंद करना दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Chipko Movement (1973, Uttarakhand) was primarily aimed at stopping the felling of trees. People hugged trees to prevent their cutting."
+  },
+  {
+    question: "भारत में सामाजिक वानिकी कार्यक्रम का उद्देश्य क्या है?",
+    options: ["लकड़ी निर्यात", "जनसहभागिता से वृक्षारोपण", "निजी वन विस्तार", "वन कटाई एवं व्यापार दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Social Forestry aims at people's participation in planting trees on non-forest lands (roadsides, wastelands) to meet rural needs."
+  },
+  {
+    question: "'कॉर्बेट राष्ट्रीय उद्यान' की स्थापना किस नाम से हुई थी?",
+    options: ["रामगंगा राष्ट्रीय उद्यान", "कुमाऊँ राष्ट्रीय उद्यान", "हैली नेशनल पार्क", "जिम पार्क एवं कॉर्बेट रिजर्व दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "India's first national park was established in 1936 as Hailey National Park. It was renamed Jim Corbett National Park in 1957."
+  },
+  {
+    question: "भारत में 'कांटेदार वन' मुख्यतः किन क्षेत्रों में पाए जाते हैं?",
+    options: ["डेल्टा क्षेत्र", "शुष्क एवं अर्धशुष्क क्षेत्र", "पर्वतीय क्षेत्र", "तटीय एवं दलदली क्षेत्र दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Thorny/Thorn forests (scrub forests) are found in dry and semi-arid regions receiving rainfall less than 70 cm, mainly in Rajasthan, Punjab, Haryana, parts of MP."
+  },
+  {
+    question: "'सिमलीपाल बायोस्फीयर रिजर्व' किस राज्य में स्थित है?",
+    options: ["झारखंड", "बिहार", "ओडिशा", "पश्चिम बंगाल एवं छत्तीसगढ़ दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Simlipal Biosphere Reserve is located in the Mayurbhanj district of Odisha. It is one of India's largest biosphere reserves."
+  },
+  {
+    question: "'गंगा डॉल्फिन' को राष्ट्रीय जलीय जीव कब घोषित किया गया?",
+    options: ["2007", "2005", "2008", "2010 एवं 2011 दोनों", "इनमें से कोई नहीं"],
+    answer: 4,
+    explanation: "The Ganges River Dolphin was declared the National Aquatic Animal on October 5, 2009 — which is not among options A–D, so the answer is (E) इनमें से कोई नहीं।"
+  },
+  {
+    question: "'भितरकनिका अभयारण्य' किसके लिए प्रसिद्ध है?",
+    options: ["मगरमच्छ", "हाथी", "हिम तेंदुआ", "लाल पांडा एवं बारहसिंगा दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Bhitarkanika Wildlife Sanctuary in Odisha is famous for saltwater crocodiles (Crocodylus porosus) and is one of the largest mangrove ecosystems."
+  },
+  {
+    question: "'वन्यजीव सप्ताह' भारत में कब मनाया जाता है?",
+    options: ["अक्टूबर प्रथम सप्ताह", "जनवरी प्रथम सप्ताह", "जुलाई अंतिम सप्ताह", "मार्च एवं अप्रैल दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Wildlife Week is celebrated every year during the first week of October (October 1–7) in India."
+  },
+  {
+    question: "भारत में सर्वाधिक मैंग्रोव वन किस राज्य में पाए जाते हैं?",
+    options: ["गुजरात", "पश्चिम बंगाल", "तमिलनाडु", "महाराष्ट्र एवं ओडिशा दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "West Bengal has the highest mangrove forest cover in India, primarily in the Sundarbans — the world's largest mangrove delta."
+  },
+  {
+    question: "'दाचीगाम राष्ट्रीय उद्यान' किसके लिए प्रसिद्ध है?",
+    options: ["बाघ", "हिम तेंदुआ", "हंगुल", "लाल पांडा एवं कस्तूरी मृग दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Dachigam National Park near Srinagar (J&K/UT) is famous for the Kashmir Stag or Hangul (Cervus hanglu hanglu), a critically endangered deer."
+  },
+  {
+    question: "'नीलगिरी बायोस्फीयर रिजर्व' किन राज्यों में विस्तृत है?",
+    options: ["गुजरात-राजस्थान", "पंजाब-हरियाणा", "बिहार-झारखंड", "कर्नाटक-केरल-तमिलनाडु तीनों", "इनमें से कोई नहीं"],
+    answer: 3,
+    explanation: "Nilgiri Biosphere Reserve spans across three states: Karnataka, Kerala, and Tamil Nadu. It is India's first biosphere reserve (1986)."
+  },
+  {
+    question: "'वन सर्वेक्षण विभाग' का मुख्यालय कहाँ स्थित है?",
+    options: ["भोपाल", "देहरादून", "दिल्ली", "नागपुर एवं लखनऊ दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "The Forest Survey of India (FSI) headquarters is located in Dehradun, Uttarakhand."
+  },
+  {
+    question: "'अरावली पर्वतमाला' में मुख्यतः कौन-से वन पाए जाते हैं?",
+    options: ["कांटेदार वन", "सदाबहार वन", "दलदली वन", "शंकुधारी एवं मैंग्रोव वन दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Aravalli hills receive low rainfall (below 75 cm), so thorny/scrub forests (कांटेदार वन) dominate this dry region."
+  },
+  {
+    question: "भारत में 'बायोस्फीयर रिजर्व' का मुख्य उद्देश्य क्या है?",
+    options: ["पर्यटन वृद्धि", "खनन विकास", "जैव विविधता संरक्षण", "उद्योग विस्तार एवं निर्यात दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Biosphere Reserves aim to conserve biodiversity (both flora and fauna) while allowing sustainable use — part of UNESCO's Man and Biosphere Programme."
+  },
+  {
+    question: "'कान्हा राष्ट्रीय उद्यान' किस राज्य में स्थित है?",
+    options: ["मध्य प्रदेश", "महाराष्ट्र", "राजस्थान", "उत्तराखंड एवं हिमाचल प्रदेश दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Kanha National Park is in Mandla and Balaghat districts of Madhya Pradesh. It is one of India's finest wildlife reserves and a Project Tiger reserve."
+  },
+  {
+    question: "'वन नीति 1952' का मुख्य लक्ष्य क्या था?",
+    options: ["कृषि विस्तार", "राष्ट्रीय आवश्यकता एवं वन संरक्षण", "व्यापारिक निर्यात", "निजी वन एवं उद्योग विस्तार दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Forest Policy of 1952 aimed at meeting national requirements (timber, fuel) while maintaining forest cover for ecological and soil conservation."
+  },
+  {
+    question: "'जैव विविधता हॉटस्पॉट' की अवधारणा किस वैज्ञानिक ने दी थी?",
+    options: ["एडवर्ड विल्सन", "चार्ल्स डार्विन", "नॉर्मन मायर्स", "राचेल कार्सन एवं लामार्क दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Norman Myers (British ecologist) coined the concept of 'Biodiversity Hotspot' in 1988 to identify areas with exceptional biodiversity under threat."
+  },
+  {
+    question: "'भारत का वन पुरुष' किसे कहा जाता है?",
+    options: ["सुंदरलाल बहुगुणा", "सलीम अली", "के.एम. मुंशी", "जादव पायेंग एवं तुलसी गौड़ा दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "K.M. Munshi is called the 'Forest Man of India' for starting Van Mahotsav in 1950 to promote large-scale tree planting."
+  },
+  {
+    question: "'कियोलादेव राष्ट्रीय उद्यान' किस राज्य में स्थित है?",
+    options: ["राजस्थान", "गुजरात", "हरियाणा", "उत्तर प्रदेश एवं पंजाब दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Keoladeo Ghana National Park (Bharatpur Bird Sanctuary) is in Bharatpur district, Rajasthan. It is a UNESCO World Heritage Site."
+  },
+  {
+    question: "'प्रोजेक्ट एलीफेंट' का प्रारंभ कब हुआ?",
+    options: ["1990", "1992", "1991", "1993 एवं 1994 दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Project Elephant was launched by the Government of India in February 1992 to protect elephants and their habitats."
+  },
+  {
+    question: "'साइलेंट वैली' आंदोलन किस परियोजना के विरोध में था?",
+    options: ["रेलवे परियोजना", "सड़क परियोजना", "जलविद्युत परियोजना", "खनन एवं औद्योगिक परियोजना दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Silent Valley movement was against the Kunthipuzha Hydroelectric Project proposed in the Silent Valley tropical rainforest in Kerala."
+  },
+  {
+    question: "'पेरियार वन्यजीव अभयारण्य' किस राज्य में स्थित है?",
+    options: ["तमिलनाडु", "केरल", "कर्नाटक", "गोवा एवं महाराष्ट्र दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Periyar Wildlife Sanctuary (also a Tiger Reserve) is in Idukki and Pathanamthitta districts of Kerala."
+  },
+  {
+    question: "'वन्यजीव संरक्षण अधिनियम' में 'राष्ट्रीय बाघ संरक्षण प्राधिकरण' का गठन कब किया गया?",
+    options: ["2000", "1998", "2002", "2006 एवं 2007 दोनों", "इनमें से कोई नहीं"],
+    answer: 3,
+    explanation: "NTCA (National Tiger Conservation Authority) was established in 2006 through an amendment to the Wildlife Protection Act 1972 (effective 2007)."
+  },
+  {
+    question: "भारत में शंकुधारी वन मुख्यतः कहाँ पाए जाते हैं?",
+    options: ["हिमालयी क्षेत्र", "तटीय मैदान", "डेल्टा क्षेत्र", "मरुस्थलीय एवं पठारी क्षेत्र दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Coniferous/Alpine forests are found in Himalayan regions above 1800m. Species include Pine (Chir), Deodar, Fir, and Spruce."
+  },
+  {
+    question: "'काजीरंगा' किस नदी के बाढ़ क्षेत्र में स्थित है?",
+    options: ["गंगा", "महानदी", "ब्रह्मपुत्र", "नर्मदा एवं तापी दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Kaziranga National Park lies in the floodplain of the Brahmaputra River in Assam. Annual flooding enriches the grasslands."
+  },
+  {
+    question: "'वन्यजीव संरक्षण' के लिए IUCN का मुख्यालय कहाँ स्थित है?",
+    options: ["पेरिस", "जिनेवा", "न्यूयॉर्क", "लंदन एवं बर्लिन दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "IUCN (International Union for Conservation of Nature) headquarters is in Gland, near Geneva (Switzerland). The nearest option is Geneva."
+  },
+  {
+    question: "'मैंग्रोव वन' की प्रमुख विशेषता क्या है?",
+    options: ["शुष्क जलवायु", "हिमाच्छादित क्षेत्र", "ज्वारीय क्षेत्र एवं लवणीय मिट्टी", "कम वर्षा एवं ऊँचे पर्वत दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Mangrove forests grow in tidal zones with saline/brackish soil. They have aerial roots (pneumatophores) to survive waterlogged, salty conditions."
+  },
+  {
+    question: "'हंगुल' किस राज्य का प्रसिद्ध वन्यजीव है?",
+    options: ["हिमाचल प्रदेश", "जम्मू-कश्मीर", "असम", "सिक्किम एवं अरुणाचल प्रदेश दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Hangul (Kashmir Stag, Cervus hanglu) is the state animal of Jammu & Kashmir. It is found in Dachigam National Park."
+  },
+  {
+    question: "'वन अनुसंधान संस्थान' कहाँ स्थित है?",
+    options: ["भोपाल", "नागपुर", "देहरादून", "दिल्ली एवं शिमला दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Forest Research Institute (FRI) is located in Dehradun, Uttarakhand. It was established in 1906 and is a premier institution in forestry."
+  },
+  {
+    question: "'राष्ट्रीय उद्यान' और 'वन्यजीव अभयारण्य' में मुख्य अंतर क्या है?",
+    options: ["मानव गतिविधि प्रतिबंध", "केवल पर्यटन अंतर", "दोनों समान हैं", "कोई संरक्षण नहीं एवं खुला क्षेत्र दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "In a National Park, human activities are completely prohibited. In a Wildlife Sanctuary, limited human activities (grazing, etc.) are permitted. This is the key difference."
+  },
+  {
+    question: "'मध्य भारतीय वन क्षेत्र' में मुख्यतः कौन-से वृक्ष पाए जाते हैं?",
+    options: ["देवदार", "चीड़", "साल एवं सागवान", "फर एवं स्प्रूस दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Sal (Shorea robusta) and Teak (Sagwan) are the dominant trees of central Indian deciduous forests in states like MP, Chhattisgarh, and Jharkhand."
+  },
+  {
+    question: "'बाघ परियोजना' का मुख्य उद्देश्य क्या था?",
+    options: ["पर्यटन विकास", "लकड़ी उत्पादन", "बाघ संरक्षण एवं प्राकृतिक आवास सुरक्षा", "कृषि विस्तार एवं उद्योग विकास दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Project Tiger (1973) aimed primarily at tiger conservation and protection of their natural habitat (national parks and reserves)."
+  },
+  {
+    question: "'गंगा एक्शन प्लान' का प्रारंभ कब हुआ था?",
+    options: ["1980", "1985", "1982", "1987 एवं 1988 दोनों", "इनमें से कोई नहीं"],
+    answer: 1,
+    explanation: "Ganga Action Plan was launched in 1985 under Prime Minister Rajiv Gandhi to clean the river Ganga from pollution."
+  },
+  {
+    question: "'विषुवतीय वन' की प्रमुख विशेषता क्या है?",
+    options: ["घने सदाबहार वन एवं अधिक वर्षा", "कम वर्षा", "शुष्क जलवायु", "पतझड़ी वृक्ष एवं रेगिस्तानी वन दोनों", "इनमें से कोई नहीं"],
+    answer: 0,
+    explanation: "Equatorial/Tropical Evergreen forests are characterized by dense, multi-layered canopy, high rainfall (>200 cm), high biodiversity, and year-round greenery."
+  },
+  {
+    question: "भारत में 'राष्ट्रीय उद्यानों' की संख्या लगभग कितनी है?",
+    options: ["75", "90", "106", "120 एवं 130 दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "As per Forest Survey of India data, India has 106 National Parks covering about 44,378 sq km (1.35% of India's total area)."
+  },
+  {
+    question: "'ग्रीनपीस' संगठन का संबंध किससे है?",
+    options: ["खेल गतिविधियाँ", "कृषि विकास", "पर्यावरण संरक्षण", "अंतरिक्ष एवं रक्षा अनुसंधान दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "Greenpeace is an international non-governmental organization dedicated to environmental conservation and combating climate change."
+  },
+  {
+    question: "'विष्णोई आंदोलन' का संबंध किससे था?",
+    options: ["नदी संरक्षण", "पर्वत संरक्षण", "वृक्ष संरक्षण एवं वन्यजीव सुरक्षा", "खनिज एवं उद्योग संरक्षण दोनों", "इनमें से कोई नहीं"],
+    answer: 2,
+    explanation: "The Bishnoi Movement (17th century, Rajasthan) was about tree conservation and wildlife protection. Amrita Devi Bishnoi sacrificed her life to protect Khejri trees."
+  },
+  {
+    question: "'राष्ट्रीय वन नीति' के अनुसार देश के कुल क्षेत्रफल का कितना भाग वनाच्छादित होना चाहिए?",
+    options: ["20%", "25%", "30%", "33% एवं पर्वतीय क्षेत्रों में 66% दोनों", "इनमें से कोई नहीं"],
+    answer: 3,
+    explanation: "National Forest Policy 1988 recommends 33% of total land area under forests for plains, and 66% for hilly/mountainous regions."
+  }
+];
+
+// =============================================
+// APP STATE
+// =============================================
+let currentQ = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let timerInterval = null;
+let timeRemaining = 30 * 60; // 30 minutes in seconds
+let studentName = '';
+let quizStartTime = null;
+
+// =============================================
+// LEAF ANIMATION
+// =============================================
+function createLeaves() {
+  const container = document.getElementById('leafBg');
+  for (let i = 0; i < 8; i++) {
+    const leaf = document.createElement('span');
+    leaf.style.left = Math.random() * 100 + '%';
+    leaf.style.width = (Math.random() * 15 + 10) + 'px';
+    leaf.style.height = leaf.style.width;
+    leaf.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    leaf.style.animationDelay = (Math.random() * 10) + 's';
+    leaf.style.borderRadius = Math.random() > 0.5 ? '50% 0' : '0 50%';
+    container.appendChild(leaf);
+  }
+}
+createLeaves();
+
+// =============================================
+// START QUIZ
+// =============================================
+function startQuiz() {
+  const nameInput = document.getElementById('studentName');
+  studentName = nameInput.value.trim();
+  if (!studentName) {
+    nameInput.style.borderColor = '#dc3545';
+    nameInput.focus();
+    nameInput.placeholder = '⚠️ नाम अनिवार्य है!';
+    setTimeout(() => {
+      nameInput.style.borderColor = '';
+      nameInput.placeholder = 'जैसे: Nitish Kumar';
+    }, 2000);
+    return;
+  }
+
+  quizStartTime = new Date();
+  userAnswers = new Array(questions.length).fill(null);
+  currentQ = 0;
+  timeRemaining = 30 * 60;
+
+  showScreen('quizScreen');
+  renderQuestion();
+  startTimer();
+}
+
+// =============================================
+// TIMER
+// =============================================
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerDisplay();
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const min = Math.floor(timeRemaining / 60);
+  const sec = timeRemaining % 60;
+  document.getElementById('timerDisplay').textContent =
+    String(min).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  const wrap = document.getElementById('timerWrap');
+  wrap.className = 'timer-wrap' + (timeRemaining < 300 ? ' warning' : '');
+}
+
+function autoSubmit() {
+  showScreen('resultScreen');
+  displayResults();
+}
+
+// =============================================
+// RENDER QUESTION
+// =============================================
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qTag').textContent = 'Q.' + (currentQ + 1);
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('qCounter').textContent = 'प्रश्न ' + (currentQ + 1) + ' / ' + questions.length;
+
+  // Progress bar
+  const pct = ((currentQ + 1) / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  // Options
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D', 'E'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (userAnswers[currentQ] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectOption(i);
+    grid.appendChild(btn);
+  });
+
+  // Nav buttons
+  document.getElementById('prevBtn').disabled = currentQ === 0;
+  const isLast = currentQ === questions.length - 1;
+  document.getElementById('nextBtn').style.display = isLast ? 'none' : '';
+  document.getElementById('submitBtn').style.display = isLast ? '' : 'none';
+
+  updateAnsweredCount();
+}
+
+function selectOption(idx) {
+  userAnswers[currentQ] = idx;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  const next = currentQ + dir;
+  if (next >= 0 && next < questions.length) {
+    currentQ = next;
+    renderQuestion();
+  }
+}
+
+function updateAnsweredCount() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const unanswered = questions.length - answered;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('unansweredCount').textContent = unanswered;
+}
+
+// =============================================
+// SUBMIT MODAL
+// =============================================
+function showSubmitModal() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  document.getElementById('modalAnswered').textContent = answered;
+  document.getElementById('modalUnanswered').textContent = questions.length - answered;
+  document.getElementById('submitModal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('submitModal').classList.remove('active');
+}
+
+function submitQuiz() {
+  clearInterval(timerInterval);
+  closeModal();
+  showScreen('resultScreen');
+  displayResults();
+}
+
+// =============================================
+// DISPLAY RESULTS
+// =============================================
+function displayResults() {
+  const now = new Date();
+  let correct = 0;
+  let attempted = 0;
+
+  questions.forEach((q, i) => {
+    if (userAnswers[i] !== null) {
+      attempted++;
+      if (userAnswers[i] === q.answer) correct++;
+    }
+  });
+
+  const wrong = attempted - correct;
+  const unanswered = questions.length - attempted;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  // Grade
+  let grade, perf;
+  if (pct >= 90) { grade = 'A+'; perf = '🌟 Excellent! शानदार प्रदर्शन!'; }
+  else if (pct >= 80) { grade = 'A'; perf = '🎉 Very Good! बहुत अच्छा!'; }
+  else if (pct >= 70) { grade = 'B'; perf = '👍 Good! अच्छा प्रदर्शन!'; }
+  else if (pct >= 60) { grade = 'C'; perf = '💪 Needs Improvement'; }
+  else if (pct >= 50) { grade = 'D'; perf = '📚 और मेहनत करें!'; }
+  else { grade = 'F'; perf = '🔄 फिर से प्रयास करें!'; }
+
+  const perfBadge = pct >= 90 ? 'Excellent' : pct >= 80 ? 'Very Good' : pct >= 70 ? 'Good' : 'Needs Improvement';
+
+  document.getElementById('resGrade').textContent = grade;
+  document.getElementById('resPct').textContent = pct + '%';
+  document.getElementById('resName').textContent = studentName;
+  document.getElementById('resMsg').textContent = perf;
+  document.getElementById('resBadge').textContent = perfBadge;
+  document.getElementById('resAttempted').textContent = attempted;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resUnanswered').textContent = unanswered;
+
+  const dateStr = now.toLocaleDateString('hi-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  const timeStr = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('resDate').textContent = dateStr;
+  document.getElementById('resTime').textContent = timeStr;
+
+  // Answer Review
+  renderReview();
+
+  // Save to leaderboard
+  saveToLeaderboard(studentName, correct, pct, now);
+}
+
+function renderReview() {
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D', 'E'];
+
+  questions.forEach((q, i) => {
+    const userAns = userAnswers[i];
+    const isCorrect = userAns === q.answer;
+    const isUnanswered = userAns === null;
+
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isUnanswered ? 'ri-unanswered' : isCorrect ? 'ri-correct' : 'ri-wrong');
+
+    let answerHTML = '<div class="answer-row">';
+    if (isUnanswered) {
+      answerHTML += `<span class="answer-chip unanswered">⚠️ अनुत्तरित</span>`;
+    } else {
+      const cls = isCorrect ? 'user-correct' : 'user-wrong';
+      answerHTML += `<span class="answer-chip ${cls}">${isCorrect ? '✓' : '✗'} आपका उत्तर: (${labels[userAns]}) ${q.options[userAns]}</span>`;
+    }
+    if (!isCorrect) {
+      answerHTML += `<span class="answer-chip correct-ans">✓ सही उत्तर: (${labels[q.answer]}) ${q.options[q.answer]}</span>`;
+    }
+    answerHTML += '</div>';
+
+    div.innerHTML = `
+      <div class="review-qnum">प्रश्न ${i+1} / ${questions.length}</div>
+      <div class="review-question">${q.question}</div>
+      ${answerHTML}
+      ${q.explanation ? `<div class="review-explanation">💡 ${q.explanation}</div>` : ''}
+    `;
+    list.appendChild(div);
+  });
+}
+
+// =============================================
+// LEADERBOARD
+// =============================================
+function saveToLeaderboard(name, score, pct, date) {
+  let lb = JSON.parse(localStorage.getItem('geoQuizLeaderboard') || '[]');
+  lb.push({
+    name,
+    score,
+    pct,
+    date: date.toLocaleDateString('en-IN'),
+    time: date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+  });
+  lb.sort((a, b) => b.pct - a.pct || b.score - a.score);
+  lb = lb.slice(0, 20); // keep top 20
+  localStorage.setItem('geoQuizLeaderboard', JSON.stringify(lb));
+}
+
+function showLeaderboard() {
+  const lb = JSON.parse(localStorage.getItem('geoQuizLeaderboard') || '[]');
+  const content = document.getElementById('lbContent');
+
+  if (!lb.length) {
+    content.innerHTML = `<div class="empty-state"><div class="icon">🏅</div><p>अभी तक कोई परिणाम नहीं।<br>पहले क्विज़ दें!</p></div>`;
+  } else {
+    const ranks = [0,1,2].map(i => `rank-${i < 3 ? i+1 : 'other'}`);
+    const rows = lb.map((e, i) => {
+      const rankClass = i < 3 ? `rank-${i+1}` : 'rank-other';
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+      return `<tr>
+        <td><span class="rank-badge ${rankClass}">${medal || (i+1)}</span></td>
+        <td><strong>${e.name}</strong></td>
+        <td>${e.score} / 50</td>
+        <td>${e.pct}%</td>
+        <td>${e.date}</td>
+      </tr>`;
+    }).join('');
+
+    content.innerHTML = `
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>रैंक</th>
+              <th>नाम</th>
+              <th>स्कोर</th>
+              <th>%</th>
+              <th>दिनांक</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  showScreen('lbScreen');
+}
+
+function resetLeaderboard() {
+  if (confirm('क्या आप Leaderboard रीसेट करना चाहते हैं?')) {
+    localStorage.removeItem('geoQuizLeaderboard');
+    showLeaderboard();
+  }
+}
+
+function goHome() {
+  showScreen('startScreen');
+}
+
+function retryQuiz() {
+  clearInterval(timerInterval);
+  showScreen('startScreen');
+}
+
+// =============================================
+// PDF DOWNLOAD
+// =============================================
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+  const correct = userAnswers.filter((a, i) => a === questions[i].answer).length;
+  const attempted = userAnswers.filter(a => a !== null).length;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  // Header
+  doc.setFillColor(26, 92, 46);
+  doc.rect(0, 0, 210, 45, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(20);
+  doc.text('Geography & Environment Quiz', 105, 16, { align: 'center' });
+  doc.setFontSize(12);
+  doc.text('Result Report', 105, 25, { align: 'center' });
+  doc.setFontSize(10);
+  doc.text(new Date().toLocaleString('en-IN'), 105, 35, { align: 'center' });
+
+  // Results box
+  doc.setFillColor(248, 253, 249);
+  doc.roundedRect(15, 52, 180, 60, 4, 4, 'F');
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(14);
+  doc.text('Student: ' + studentName, 25, 65);
+  doc.setFontSize(11);
+  doc.text('Total Questions: 50', 25, 78);
+  doc.text('Attempted: ' + attempted, 25, 87);
+  doc.text('Correct: ' + correct, 25, 96);
+  doc.text('Wrong: ' + (attempted - correct), 110, 78);
+  doc.text('Unanswered: ' + (questions.length - attempted), 110, 87);
+  doc.text('Score: ' + pct + '%', 110, 96);
+
+  // Grade
+  const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 50 ? 'D' : 'F';
+  doc.setFontSize(28);
+  doc.setTextColor(26, 92, 46);
+  doc.text(grade, 175, 75, { align: 'center' });
+  doc.setFontSize(10);
+  doc.text(pct + '%', 175, 84, { align: 'center' });
+
+  // Footer note
+  doc.setFontSize(9);
+  doc.setTextColor(100, 100, 100);
+  doc.text('Generated by Geography & Environment Quiz App', 105, 120, { align: 'center' });
+
+  doc.save('Quiz_Result_' + studentName.replace(/ /g, '_') + '.pdf');
+}
+
+// =============================================
+// SCREEN MANAGER
+// =============================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =============================================
+// KEYBOARD NAVIGATION
+// =============================================
+document.addEventListener('keydown', (e) => {
+  const quiz = document.getElementById('quizScreen');
+  if (!quiz.classList.contains('active')) return;
+
+  if (e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+  if (['1','2','3','4','5'].includes(e.key)) selectOption(parseInt(e.key) - 1);
+  if (e.key === 'a' || e.key === 'A') selectOption(0);
+  if (e.key === 'b' || e.key === 'B') selectOption(1);
+  if (e.key === 'c' || e.key === 'C') selectOption(2);
+  if (e.key === 'd' || e.key === 'D') selectOption(3);
+  if (e.key === 'e' || e.key === 'E') selectOption(4);
+});
+</script>
+</body>
+</html>
